@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="p-6">
+    <h1 class="text-2xl font-bold mb-4">Seller Dashboard</h1>
+    <p>Welcome, {{ user.username }}! Manage your store and track performance. </p>
+    
+    <!-- Seller Dashboard Navigation -->
+    <nav class="bg-gray-100 p-4 mt-4 rounded shadow flex justify-center">
+        <ul class="flex space-x-6">
+            
+            <li>
+                <a href="{% url "seller_dashboard" %}" class="text-green-600 font-semibold hover:underline">Overview</a>
+            </li>
+            <li>
+                <a href="{% url 'my_products' %}" class="text-green-600 font-semibold hover:underline">Products</a>
+            </li>
+            <li>
+                <a href="{% url "seller_orders" %}" class="text-green-600 font-semibold hover:underline">Orders</a>
+            </li>
+            <li>
+                <a href="" class="text-green-600 font-semibold hover:underline">Analytics</a>
+            </li>
+            <!-- Add more navigation links as needed -->
+        </ul>
+    </nav>
+    <div id="content-container">
+        {% block content_container %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
+

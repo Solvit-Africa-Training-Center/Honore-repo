@@ -1,0 +1,126 @@
+{% extends "storeApp/seller_dashboard_base.html" %}
+{% block content_container %}
+<div class="flex justify-center items-center p-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-3/4">
+        <div class="bg-gradient-to-r from-green-400 to-green-600 p-4 shadow-lg rounded-lg text-white text-center">
+            <p class="text-sm">Total Revenue</p>
+            <h3 class="text-lg font-bold">Rwf {{ total_revenue }}</h3>
+        </div>
+        <div class="bg-gradient-to-r from-blue-400 to-blue-600 p-4 shadow-lg rounded-lg text-white text-center">
+            <p class="text-sm">Total Orders</p>
+            <h3 class="text-lg font-bold">{{ seller_orders.count }}</h3>
+        </div>
+        <div class="bg-gradient-to-r from-purple-400 to-purple-600 p-4 shadow-lg rounded-lg text-white text-center">
+            <p class="text-sm">Products Listed</p>
+            <h3 class="text-lg font-bold">{{ seller_products.count }}</h3>
+        </div>
+        <div class="bg-gradient-to-r from-pink-400 to-pink-600 p-4 shadow-lg rounded-lg text-white text-center">
+            <p class="text-sm">Customers Served</p>
+            <h3 class="text-lg font-bold">{{ my_customers }}</h3>
+        </div>
+    </div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+    <div class="bg-white p-4 shadow rounded">
+      <h2 class="text-lg font-bold mb-4">Orders & Revenue (Last 7 Days)</h2>
+      
+      <div class="flex space-x-2 mb-4">
+        <button id="showOrders" class="px-4 py-1 rounded bg-green-500 text-white hover:bg-green-600 transition">Orders</button>
+        <button id="showRevenue" class="px-4 py-1 rounded bg-purple-600 text-white hover:bg-purple-700 transition">Revenue</button>
+      </div>
+      
+      <canvas id="combinedChart" height="180"></canvas>
+    </div>
+
+    <div class="bg-white p-4 shadow rounded">
+      <h2 class="text-lg font-bold mb-4">Top-Selling Products</h2>
+      <canvas id="topProductsChart" height="180"></canvas>
+    </div>
+  </div>
+  
+  {{ dates|json_script:"dates_json" }}
+  {{ order_counts|json_script:"orders_json" }}
+  {{ revenues|json_script:"revenues_json" }}
+  {{ product_names|json_script:"products_json" }}
+  {{ product_quantities|json_script:"quantities_json" }}
+  
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const dates = JSON.parse(document.getElementById("dates_json").textContent);
+    const orders = JSON.parse(document.getElementById("orders_json").textContent);
+    const revenues = JSON.parse(document.getElementById("revenues_json").textContent);
+    const productNames = JSON.parse(document.getElementById("products_json").textContent);
+    const productQuantities = JSON.parse(document.getElementById("quantities_json").textContent);
+  
+    // (Orders/Revenue)
+    const ctx1 = document.getElementById('combinedChart').getContext('2d');
+    const combinedChart = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: dates,
+        datasets: [{
+          label: 'Orders',
+          data: orders,
+          backgroundColor: 'rgba(75, 192, 192, 0.7)'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1 }
+          }
+        }
+      }
+    });
+  
+    document.getElementById("showOrders").addEventListener("click", function() {
+      combinedChart.data.datasets[0].data = orders;
+      combinedChart.data.datasets[0].label = "Orders";
+      combinedChart.data.datasets[0].backgroundColor = 'rgba(75, 192, 192, 0.7)';
+      combinedChart.update();
+    });
+  
+    document.getElementById("showRevenue").addEventListener("click", function() {
+      combinedChart.data.datasets[0].data = revenues;
+      combinedChart.data.datasets[0].label = "Revenue ($)";
+      combinedChart.data.datasets[0].backgroundColor = 'rgba(153, 102, 255, 0.7)';
+      combinedChart.update();
+    });
+  
+    // Top Products
+    const ctx2 = document.getElementById('topProductsChart').getContext('2d');
+    const topProductsChart = new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: productNames,
+        datasets: [{
+          label: 'Units Sold',
+          data: productQuantities,
+          backgroundColor: 'rgba(255, 159, 64, 0.7)'
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            ticks: { stepSize: 1 }
+          }
+        }
+      }
+    });
+  </script>
+{% endblock content_container %}
+
+
+
